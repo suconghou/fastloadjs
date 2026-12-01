@@ -77,8 +77,11 @@ export default class {
 					// 失败的尝试必须清掉 data:short read 等校验失败时 data 已被赋值,
 					// 上层 taskDone 先判 res.data,会把半截数据当成功写入 sourceBuffer
 					res.data = null
+				// 最后一次失败后紧接着就返回 err,无需再等待
+				if (i < retry - 1) {
 					await sleep(2e3)
 					opts.timeout += 5e3;
+				}
 				}
 			}
 			return res;

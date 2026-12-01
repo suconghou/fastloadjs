@@ -166,7 +166,12 @@ export default class extends fastload {
             // 越过最后一个缓冲区的末尾,同样需要继续下载
             this.start()
             this.setBufferHealth(0)
+            return
         }
+        // buffered 为空(开播前,或 QuotaExceeded 的 remove 清空后新数据尚未写入):同样视为无缓存。
+        // 否则 QuotaExceeded 的 pause 事件让 worker 停下后,仅剩 waiting 事件能救,而停滞中的视频不会再触发 waiting
+        this.start()
+        this.setBufferHealth(0)
     }
 
     // 视频因缓冲不足而停顿时,立即恢复下载,避免pause状态下事件停发导致的死锁
